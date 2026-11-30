@@ -6,7 +6,7 @@ Migration du **cyberlab** (3 backends `sherlock`, `dns-analyzer`, `audit-orchest
 
 | Brique | Outil | Rôle |
 |---|---|---|
-| Infrastructure | **Terraform** | VPC, EC2, IAM limité, IP élastique, budget |
+| Infrastructure | **Terraform** | VPC, EC2, IAM, IP élastique, budget |
 | Démarrage | **cloud-init** + `scripts/bootstrap-node.sh` | installe K3s, Argo CD, secrets, Tailscale au premier démarrage |
 | Déploiement | **Argo CD + Kustomize** (GitOps) | Git est la source de vérité ; staging automatique, production après un clic « Sync » |
 | Secrets | **SOPS + age** | secrets chiffrés dans Git, clé privée dans AWS SSM |
