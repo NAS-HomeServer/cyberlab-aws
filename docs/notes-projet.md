@@ -45,7 +45,7 @@ Conséquences : ni volume EBS ni bucket S3. Sans `/metrics`, la santé vient de 
 | Sorties ouvertes | les backends interrogent des cibles libres, `cloudflared` exige 7844 ; contrôle par NetworkPolicies. **À arbitrer avec le jury** |
 | Sous-réseau public, sans NAT Gateway | économie d'environ 35 $/mois |
 | IP élastique | stable entre arrêt et démarrage, libérée au `destroy` |
-| IAM minimal | `AmazonSSMManagedInstanceCore` et lecture de 3 paramètres SSM |
+| IAM | lecture de 3 paramètres SSM, plus `AmazonSSMManagedInstanceCore`, large (à resserrer) |
 | IMDSv2, hop limit 1 | un pod ne peut pas voler les identifiants de l'instance (SSRF) |
 | Budget | 15 $/mois, alertes à 80 % (réel) et 100 % (prévu) |
 | Pods durcis | non root, lecture seule, `capabilities` retirées, seccomp, pas de jeton d'API, ingress refusé, Pod Security `restricted` |
@@ -162,4 +162,5 @@ Réglages côté NAS : [changements-nas-monitoring.md](changements-nas-monitorin
 | Terraform | `fmt`, `init` sans backend, `validate` |
 | Premier essai réel (17/11/2026) | un seul `apply` ; script de démarrage en **2 min 45 s** ; **11 contrôles sur 11 OK** |
 | Reconstruction | procédure : [test-reconstruction.md](test-reconstruction.md) |
-| Reste à démontrer | mise en production, `git revert`, alerte Discord |
+| Démontré sur AWS | mise en production par « Sync » ; alerte reçue sur Discord (17/11/2026) |
+| Reste à démontrer | `git revert` sur AWS |

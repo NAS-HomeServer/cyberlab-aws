@@ -87,13 +87,16 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        # Historique complet : Gitleaks analyse les commits, pas seulement les fichiers actuels.
+        with:
+          fetch-depth: 0
 
       # Aucun secret en clair : tout fichier de secrets/ doit etre chiffre par SOPS.
       - name: Secrets chiffres (SOPS)
         run: ci/check-secrets-encrypted.sh
 
-      - name: Gitleaks (detection de secrets)
-        run: docker run --rm -v "$PWD":/w "$GITLEAKS_IMAGE" detect --source /w --no-git --redact --exit-code 1
+      - name: Gitleaks (detection de secrets, historique compris)
+        run: docker run --rm -v "$PWD":/w "$GITLEAKS_IMAGE" detect --source /w --redact --exit-code 1
 
       # Gate anticipe : une image backend non signee par la CI de son depot ne
       # doit jamais arriver jusqu'a ArgoCD.
