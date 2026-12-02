@@ -75,19 +75,20 @@ Rien de ceci n'est en place ; à vérifier avant mise en œuvre.
 
 | Palier | Actions | Gain | Contrainte |
 |---|---|---|---|
-| **1. Presque gratuit** | state sur S3, copies des clés, sonde externe, 2 réplicas par tunnel | moins de pertes, pannes détectées | toujours un seul nœud |
-| **2. Auto-remplacement** | groupe d'autoscaling d'une instance, multi-zones | nœud recréé seul | la production attend « Sync » |
-| **3. Haute disponibilité** | plusieurs nœuds et zones (K3s HA ou EKS) | la perte d'un nœud ne coupe plus les services répliqués | bien au-delà de 15 $/mois (voir ci-dessous) |
-| **4. Scalabilité** | jobs dans Redis, HPA, autoscaling des nœuds | capacité selon la charge | modifier deux backends |
+| **1. Fiabilité** | state sur S3, copies des clés, sonde externe, 2 réplicas par tunnel, groupe d'autoscaling d'une instance multi-zones | moins de pertes, pannes détectées, nœud recréé seul | toujours un seul nœud ; la production attend « Sync » ; instance allumée 24 h/24 |
+| **2. Haute disponibilité** | plusieurs nœuds et zones (K3s HA ou EKS) | la perte d'un nœud ne coupe plus les services répliqués | bien au-delà de 15 $/mois (voir ci-dessous) |
+| **3. Scalabilité** | jobs dans Redis, HPA, autoscaling des nœuds | capacité selon la charge | modifier deux backends |
 
-**Coût des paliers**, en ordre de grandeur pour une plateforme allumée 24 h/24 (hors réseau et disques) :
+Aujourd'hui, l'instance n'est allumée que quelques heures, puis tout est détruit. Les paliers supposent au contraire une instance allumée en continu. La sonde externe et le groupe d'autoscaling n'ont pas été mis en place : avec une destruction quotidienne, la sonde enverrait de fausses alertes à chaque arrêt, et `terraform apply -replace=aws_instance.node` recrée déjà une instance perdue en une commande.
+
+**Coût des paliers**, en ordre de grandeur pour une plateforme allumée 24 h/24 (hors trafic réseau ; les paliers 2 et 3 sont aussi hors disques et adresses IP) :
 
 | Option | Par mois, 24 h/24 |
 |---|---|
-| Aujourd'hui, et paliers 1 et 2 (une seule instance) | environ 36 $ |
-| Palier 3 avec K3s (3 nœuds `t3.medium`) | environ 110 $ |
-| Palier 3 avec EKS (2 nœuds `t3.medium`) | environ 150 $ |
-| Palier 4 | + 36 $ par nœud ajouté |
+| Palier 1 (une seule instance : environ 35 $ pour l'instance, environ 5 $ pour le disque de 20 Go et l'Elastic IP) | environ 40 $ |
+| Palier 2 avec K3s (3 nœuds `t3.medium`) | environ 110 $ |
+| Palier 2 avec EKS (2 nœuds `t3.medium`) | environ 150 $ |
+| Palier 3 | + 35 $ par nœud ajouté |
 
 **Pourquoi 3 nœuds avec K3s ?** Sa base intégrée (etcd) a besoin d'une majorité de serveurs en vie : à 2, perdre un seul bloque le pilotage du cluster ; à 3, on en tolère un. Avec EKS, AWS gère le plan de contrôle à part, d'où 2 nœuds.
 
