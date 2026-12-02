@@ -98,9 +98,9 @@ Les trois applications : `cyberlab-staging` et `monitoring` en `Synced` et `Heal
 
 Sans interface, l'état se lit en ligne de commande, sur l'instance : `sudo kubectl -n argocd get applications`.
 
-## Démonstration pour la soutenance : trois exemples
+## Démonstration pour la soutenance : deux exemples
 
-Les trois exemples se font sur une instance démarrée et prennent environ 7 minutes. Le premier montre la résilience de Kubernetes ; les deux autres montrent les deux propriétés du GitOps : **Git décide**, et **le cluster suit**. Avant de commencer, ouvrir l'interface Argo CD (voir « Se connecter à l'interface Argo CD ») pour que le jury voie les ressources changer en direct, et se connecter à l'instance :
+Les deux exemples se font sur une instance démarrée. Le premier montre la résilience de Kubernetes ; le second montre une propriété du GitOps : **le cluster suit Git**. Avant de commencer, ouvrir l'interface Argo CD (voir « Se connecter à l'interface Argo CD ») pour que le jury voie les ressources changer en direct, et se connecter à l'instance :
 
 ```bash
 ssh -i ~/.ssh/cyberlab-aws ubuntu@$(terraform -chdir=terraform/main output -raw public_ip)
@@ -143,34 +143,3 @@ sudo kubectl -n cyberlab-staging get deploy dns-analyzer -w
 ```
 
 À dire : Git ne contient qu'un réplica pour ce service ; Argo CD compare en permanence le cluster à Git (`selfHeal`) et rétablit l'état déclaré. Personne n'a lancé de commande de réparation.
-
-### Exemple 3 : un déploiement par Git, puis un rollback
-
-Ce qu'on montre : un changement se déploie en fusionnant une pull request, et se défait en la revertant. Personne ne touche au cluster. On passe `sherlock` de 1 à 2 réplicas en staging.
-
-1. Dans `k8s/cyberlab/overlays/staging/kustomization.yaml`, ajouter à la fin du fichier (même syntaxe que l'overlay de production) :
-
-   ```yaml
-   replicas:
-     - name: sherlock
-       count: 2
-   ```
-
-2. Ouvrir la pull request ; la CI passe ses trois contrôles ; la fusionner.
-
-   ```bash
-   git switch -c demo/replicas-staging
-   git commit -am "demo: 2 replicas de sherlock en staging"
-   git push -u origin HEAD && gh pr create --base main
-   ```
-
-3. Sur l'instance, un second pod apparaît sans aucune commande de déploiement (Argo CD relit Git toutes les 3 minutes environ ; « Refresh » dans l'interface accélère) :
-
-   ```bash
-   sudo kubectl -n cyberlab-staging get pods -w
-   sudo kubectl -n argocd get applications      # cyberlab-staging : Synced / Healthy
-   ```
-
-4. Rollback : annuler la fusion par Git, de la même façon (voir « Revenir en arrière » plus haut). Une fois la PR du revert fusionnée, le second pod disparaît.
-
-À dire : le déploiement et le retour en arrière sont des opérations Git, relues et tracées ; le cluster n'est jamais modifié à la main. La production suit le même chemin, en recopiant les digests validés en staging vers production.
