@@ -75,8 +75,10 @@ install -m 0755 "$WORK/sops" /usr/local/bin/sops
 log "4/8 K3s $K3S_VERSION"
 # Sans traefik (pas d'ingress : le trafic arrive par les tunnels cloudflared), sans servicelb
 # ni metrics-server : memoire economisee sur une petite instance.
+# --secrets-encryption : les Secrets sont chiffres dans le datastore K3s. Defense en profondeur :
+# la cle reste sur le disque du noeud, mais un fichier de datastore seul ne livre plus les valeurs.
 fetch "https://raw.githubusercontent.com/k3s-io/k3s/${K3S_VERSION/+/%2B}/install.sh" "$WORK/k3s-install.sh" "$K3S_INSTALL_SHA256"
-INSTALL_K3S_VERSION="$K3S_VERSION" INSTALL_K3S_EXEC="server --disable=traefik --disable=servicelb --disable=metrics-server" sh "$WORK/k3s-install.sh"
+INSTALL_K3S_VERSION="$K3S_VERSION" INSTALL_K3S_EXEC="server --secrets-encryption --disable=traefik --disable=servicelb --disable=metrics-server" sh "$WORK/k3s-install.sh"
 for _ in $(seq 1 60); do
   kubectl wait --for=condition=Ready node --all --timeout=10s > /dev/null 2>&1 && break
   sleep 5
