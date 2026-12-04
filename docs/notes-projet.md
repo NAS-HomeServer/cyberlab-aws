@@ -138,20 +138,14 @@ Réglages côté NAS : [changements-nas-monitoring.md](changements-nas-monitorin
 
 | Problème | Solution |
 |---|---|
-| Première PR ouverte sur `cyberlab-infra` | reprise ici ; confirmer le dépôt cible |
 | PR empilées fusionnées hors de `main` | une PR d'intégration ; toutes les PR sur `main` |
 | Images amd64, poste arm64 | émulation sous kind, `t3` sur AWS |
-| Liste YAML coupée sur les virgules (`CrashLoopBackOff`) | liste en bloc |
-| ConfigMaps non référencées | `namespace` fixé dans la base et les overlays |
-| Tunnels redémarrés en boucle sur kind (faux token) | liveness retirée sur kind |
-| Échantillons « out-of-order » (cAdvisor) | `honor_timestamps: false` |
-| Label `env` absent de `up` | posé par `relabel_configs` |
-| Regex trop longues pour yamllint | chaînes sur plusieurs lignes |
-| Checksum Terraform refusé en CI | `terraform providers lock` pour linux et macOS |
-| `keygen` remplaçait mal la clé publique | expression régulière corrigée |
-| Labels perdus dans l'alerte mémoire | `group_left` |
-| `tailscale up` bloqué (`TS_AUTHKEY` ignorée) | `--auth-key=file:...` et délai de 120 s |
-| Arrêt silencieux du script (SIGPIPE) | sortie écrite dans un fichier |
+| Tunnels redémarrés en boucle sur kind | liveness retirée sur kind |
+| Métriques cAdvisor rejetées par Prometheus | `honor_timestamps: false` |
+| Provider Terraform refusé en CI (checksum) | `terraform providers lock` pour linux et macOS |
+| `tailscale up` bloqué | clé passée par fichier (`--auth-key=file:...`) et délai de 120 s |
+
+Les autres erreurs (YAML, regex, labels Prometheus, script) ont été corrigées dans le code.
 
 ## Validation et résultats
 
@@ -163,4 +157,3 @@ Réglages côté NAS : [changements-nas-monitoring.md](changements-nas-monitorin
 | Premier essai réel (17/11/2026) | un seul `apply` ; script de démarrage en **2 min 45 s** ; **11 contrôles sur 11 OK** |
 | Reconstruction | procédure : [test-reconstruction.md](test-reconstruction.md) |
 | Démontré sur AWS | mise en production par « Sync » ; alerte reçue sur Discord (17/11/2026) |
-| Reste à démontrer | `git revert` sur AWS |
